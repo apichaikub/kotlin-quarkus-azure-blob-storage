@@ -1,0 +1,443 @@
+{
+  "info": {
+    "_postman_id": "azure-blob-storage-formdata",
+    "name": "Azure Blob Storage - Form Data Upload",
+    "description": "Postman collection for testing Azure Blob Storage API with multipart form-data file uploads",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Upload File (Form Data)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response contains success message', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.include('uploaded successfully');",
+              "    pm.expect(jsonData).to.have.property('fileName');",
+              "    pm.expect(jsonData).to.have.property('fileSize');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "fileBinary",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "fileName",
+              "type": "text",
+              "value": "{{fileName}}"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/files/upload",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "files",
+            "upload"
+          ]
+        },
+        "description": "Upload a file to Azure Blob Storage using multipart form-data.\n\n**How to use:**\n1. Set the {{fileName}} variable (e.g., 'document.pdf', 'image.jpg')\n2. In the Body tab, select 'form-data'\n3. Add 'fileBinary' key, select 'File' type and choose your file\n4. Add 'fileName' key, select 'text' type and enter the desired file name\n5. Send the request\n\nEquivalent curl command:\n```\ncurl --location 'http://localhost:4001/api/files/upload' \\\n--form 'fileBinary=@\"/path/to/your/file\"' \\\n--form 'fileName=\"screenshot.png\"'\n```"
+      },
+      "response": [
+        {
+          "name": "Upload Success Example",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fileBinary",
+                  "type": "file",
+                  "src": "screenshot.png"
+                },
+                {
+                  "key": "fileName",
+                  "type": "text",
+                  "value": "screenshot.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:4001/api/files/upload",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "4001",
+              "path": [
+                "api",
+                "files",
+                "upload"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"message\":\"File 'screenshot.png' uploaded successfully to Azure Blob Storage\",\"fileName\":\"screenshot.png\",\"fileSize\":1245632}"
+        }
+      ]
+    },
+    {
+      "name": "List All Files",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response contains files array', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('files');",
+              "    pm.expect(jsonData.files).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/files/list",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "files",
+            "list"
+          ]
+        },
+        "description": "Retrieve a list of all files in the Azure Blob Storage container.\n\nEquivalent curl command:\n```\ncurl --location 'http://localhost:4001/api/files/list'\n```"
+      },
+      "response": [
+        {
+          "name": "List Success Example",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4001/api/files/list",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "4001",
+              "path": [
+                "api",
+                "files",
+                "list"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"files\":[\"screenshot.png\",\"document.pdf\",\"image.jpg\"]}"
+        }
+      ]
+    },
+    {
+      "name": "Download File",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response has Content-Disposition header', function () {",
+              "    pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/files/download/{{fileName}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "files",
+            "download",
+            "{{fileName}}"
+          ]
+        },
+        "description": "Download a specific file from Azure Blob Storage.\n\n**How to use:**\n1. Set the {{fileName}} variable to the file you want to download\n2. Send the request\n3. Postman will automatically download the file\n\nEquivalent curl command:\n```\ncurl --location 'http://localhost:4001/api/files/download/screenshot.png' \\\n--output 'screenshot.png'\n```"
+      },
+      "response": [
+        {
+          "name": "Download Success Example",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4001/api/files/download/screenshot.png",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "4001",
+              "path": [
+                "api",
+                "files",
+                "download",
+                "screenshot.png"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/octet-stream"
+            },
+            {
+              "key": "Content-Disposition",
+              "value": "attachment; filename=\"screenshot.png\""
+            }
+          ],
+          "body": "[Binary file content]"
+        }
+      ]
+    },
+    {
+      "name": "View/Render File",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response has Content-Type header', function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.exist;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/files/view/{{fileName}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "files",
+            "view",
+            "{{fileName}}"
+          ]
+        },
+        "description": "View or render a specific file from Azure Blob Storage in the browser.\n\n**Behavior:**\n- **Renderable files** (images, PDFs, text, JSON, etc.): Displays in browser\n- **Non-renderable files** (documents, spreadsheets, archives, etc.): Forces download\n\n**How to use:**\n1. Set the {{fileName}} variable to the file you want to view\n2. Send the request\n3. If it's an image or PDF, it will display in your browser\n4. If it's a non-renderable type, it will automatically download\n\nEquivalent curl command:\n```\ncurl --location 'http://localhost:4001/api/files/view/screenshot.png' \\\n--output 'screenshot.png'\n```"
+      },
+      "response": [
+        {
+          "name": "View Success Example (Image)",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4001/api/files/view/screenshot.png",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "4001",
+              "path": [
+                "api",
+                "files",
+                "view",
+                "screenshot.png"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "image/png"
+            },
+            {
+              "key": "Content-Disposition",
+              "value": "inline; filename=\"screenshot.png\""
+            }
+          ],
+          "body": "[Binary image content - displays in browser]"
+        },
+        {
+          "name": "View Success Example (Non-Renderable)",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4001/api/files/view/document.docx",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "4001",
+              "path": [
+                "api",
+                "files",
+                "view",
+                "document.docx"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/msword"
+            },
+            {
+              "key": "Content-Disposition",
+              "value": "attachment; filename=\"document.docx\""
+            }
+          ],
+          "body": "[Binary file content - forces download]"
+        }
+      ]
+    },
+    {
+      "name": "Delete File",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response contains success message', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.include('deleted successfully');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/files/delete/{{fileName}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "files",
+            "delete",
+            "{{fileName}}"
+          ]
+        },
+        "description": "Delete a specific file from Azure Blob Storage.\n\n**How to use:**\n1. Set the {{fileName}} variable to the file you want to delete\n2. Send the request to delete the file\n\nEquivalent curl command:\n```\ncurl --location --request DELETE 'http://localhost:4001/api/files/delete/screenshot.png'\n```"
+      },
+      "response": [
+        {
+          "name": "Delete Success Example",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4001/api/files/delete/screenshot.png",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "4001",
+              "path": [
+                "api",
+                "files",
+                "delete",
+                "screenshot.png"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"message\":\"File 'screenshot.png' deleted successfully\"}"
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4001",
+      "type": "string",
+      "description": "Base URL of the API server"
+    },
+    {
+      "key": "fileName",
+      "value": "screenshot.png",
+      "type": "string",
+      "description": "Name of the file to download or delete"
+    }
+  ]
+}

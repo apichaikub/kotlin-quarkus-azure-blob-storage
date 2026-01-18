@@ -72,11 +72,11 @@
             <version>${kotlin.version}</version>
             <scope>test</scope>
         </dependency>
-        <!-- Azure Blob Storage -->
+        <!-- Azure Storage -->
         <dependency>
-            <groupId>com.azure</groupId>
-            <artifactId>azure-storage-blob</artifactId>
-            <version>12.29.1</version>
+            <groupId>com.microsoft.azure</groupId>
+            <artifactId>azure-storage</artifactId>
+            <version>8.6.6</version>
         </dependency>
     </dependencies>
 
